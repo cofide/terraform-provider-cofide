@@ -60,3 +60,12 @@ fi
 assert_jq_eq ".attestation_policy_tpm_node_selector_values.value[0]" "test-selector"
 
 assert_eq "attestation_policy_kubernetes_spiffe_id_path_template" "test/workload"
+
+# selectors on a kubernetes policy round-trip through both the resource and
+# the data source.
+for source in resource data_source; do
+  key="attestation_policy_kubernetes_selectors_${source}"
+  assert_jq_eq ".${key}.value | length" "1"
+  assert_jq_eq ".${key}.value[0].type" "k8s"
+  assert_jq_eq ".${key}.value[0].value" "container-image:docker.io/example/test:v1"
+done

@@ -20,6 +20,12 @@ resource "cofide_connect_attestation_policy_v1alpha1" "example" {
         }
       ]
     }
+    selectors = [
+      {
+        type  = "k8s"
+        value = "container-image:docker.io/example/my-app:v1"
+      }
+    ]
     spiffe_id_path_template = "ns/default/sa/my-service-account"
   }
 }

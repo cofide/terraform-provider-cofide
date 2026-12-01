@@ -121,6 +121,10 @@ func TestProtoToModel(t *testing.T) {
 						PodSelector:          &attestationpolicypb.APLabelSelector{},
 						DnsNameTemplates:     []string{"{{ .PodMeta.Name }}.example.org"},
 						SpiffeIdPathTemplate: new("ns/{{ .PodMeta.Namespace }}/sa/{{ .PodSpec.ServiceAccountName }}"),
+						Selectors: []*spiretypes.Selector{
+							{Type: "k8s", Value: "container-image:docker.io/example/web:v1"},
+							{Type: "unix", Value: "uid:1000"},
+						},
 					},
 				},
 			},
@@ -146,6 +150,16 @@ func TestProtoToModel(t *testing.T) {
 					}),
 					DnsNameTemplates:     types.ListValueMust(types.StringType, []attr.Value{types.StringValue("{{ .PodMeta.Name }}.example.org")}),
 					SpiffeIDPathTemplate: types.StringValue("ns/{{ .PodMeta.Namespace }}/sa/{{ .PodSpec.ServiceAccountName }}"),
+					Selectors: types.ListValueMust(selectorElemType, []attr.Value{
+						types.ObjectValueMust(selectorAttrTypes, map[string]attr.Value{
+							"type":  types.StringValue("k8s"),
+							"value": types.StringValue("container-image:docker.io/example/web:v1"),
+						}),
+						types.ObjectValueMust(selectorAttrTypes, map[string]attr.Value{
+							"type":  types.StringValue("unix"),
+							"value": types.StringValue("uid:1000"),
+						}),
+					}),
 				}),
 			},
 		},
@@ -302,6 +316,12 @@ func TestModelToProto(t *testing.T) {
 					PodSelector:          types.ObjectNull(labelSelectorType.AttrTypes),
 					DnsNameTemplates:     types.ListValueMust(types.StringType, []attr.Value{types.StringValue("{{ .PodMeta.Name }}.example.org")}),
 					SpiffeIDPathTemplate: types.StringValue("ns/{{ .PodMeta.Namespace }}/sa/{{ .PodSpec.ServiceAccountName }}"),
+					Selectors: types.ListValueMust(selectorElemType, []attr.Value{
+						types.ObjectValueMust(selectorAttrTypes, map[string]attr.Value{
+							"type":  types.StringValue("k8s"),
+							"value": types.StringValue("container-image:docker.io/example/web:v1"),
+						}),
+					}),
 				}),
 			},
 			want: &attestationpolicypb.AttestationPolicy{
@@ -316,6 +336,9 @@ func TestModelToProto(t *testing.T) {
 						},
 						DnsNameTemplates:     []string{"{{ .PodMeta.Name }}.example.org"},
 						SpiffeIdPathTemplate: new("ns/{{ .PodMeta.Namespace }}/sa/{{ .PodSpec.ServiceAccountName }}"),
+						Selectors: []*spiretypes.Selector{
+							{Type: "k8s", Value: "container-image:docker.io/example/web:v1"},
+						},
 					},
 				},
 			},
@@ -416,7 +439,20 @@ func TestRoundTrip(t *testing.T) {
 		PodSelector:          types.ObjectNull(labelSelectorType.AttrTypes),
 		DnsNameTemplates:     types.ListNull(types.StringType),
 		SpiffeIDPathTemplate: types.StringNull(),
+		Selectors:            types.ListNull(selectorElemType),
 	}
+
+	kubernetesWithSelectors := emptyKubernetes
+	kubernetesWithSelectors.Selectors = types.ListValueMust(selectorElemType, []attr.Value{
+		types.ObjectValueMust(selectorAttrTypes, map[string]attr.Value{
+			"type":  types.StringValue("k8s"),
+			"value": types.StringValue("container-image:docker.io/example/web:v1"),
+		}),
+		types.ObjectValueMust(selectorAttrTypes, map[string]attr.Value{
+			"type":  types.StringValue("unix"),
+			"value": types.StringValue("uid:1000"),
+		}),
+	})
 
 	tests := []struct {
 		name  string
@@ -432,6 +468,15 @@ func TestRoundTrip(t *testing.T) {
 					{TrustZoneID: types.StringValue("tz-2")},
 				}),
 				Kubernetes: mustObject(t, kubernetesType, emptyKubernetes),
+			},
+		},
+		{
+			name: "kubernetes policy with selectors",
+			model: AttestationPolicyModel{
+				ID:          types.StringValue("ap-5"),
+				Name:        types.StringValue("k8s-policy"),
+				TrustZoneID: types.StringValue("tz-1"),
+				Kubernetes:  mustObject(t, kubernetesType, kubernetesWithSelectors),
 			},
 		},
 		{

@@ -181,6 +181,7 @@ func minimalKubernetes(t *testing.T) types.Object {
 		PodSelector:          types.ObjectNull(labelSelectorType.AttrTypes),
 		DnsNameTemplates:     types.ListNull(types.StringType),
 		SpiffeIDPathTemplate: types.StringNull(),
+		Selectors:            types.ListNull(selectorElemType),
 	})
 }
 
