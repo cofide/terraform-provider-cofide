@@ -34,6 +34,7 @@ type APKubernetesModel struct {
 	PodSelector          tftypes.Object `tfsdk:"pod_selector"`
 	DnsNameTemplates     tftypes.List   `tfsdk:"dns_name_templates"`
 	SpiffeIDPathTemplate tftypes.String `tfsdk:"spiffe_id_path_template"`
+	Selectors            tftypes.List   `tfsdk:"selectors"`
 }
 
 type APLabelSelectorModel struct {

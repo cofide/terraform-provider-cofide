@@ -61,6 +61,12 @@ resource "cofide_connect_attestation_policy_v1alpha1" "example" {
         }
       ]
     }
+    selectors = [
+      {
+        type  = "k8s"
+        value = "container-image:docker.io/example/my-app:v1"
+      }
+    ]
     spiffe_id_path_template = "ns/default/sa/my-service-account"
   }
 }
@@ -208,6 +214,7 @@ Optional:
 - `dns_name_templates` (List of String) The list of DNS name templates for the Kubernetes attestation policy.
 - `namespace_selector` (Attributes) The configuration of the namespace selector for the Kubernetes attestation policy. (see [below for nested schema](#nestedatt--kubernetes--namespace_selector))
 - `pod_selector` (Attributes) The configuration of the pod selector for the Kubernetes attestation policy. (see [below for nested schema](#nestedatt--kubernetes--pod_selector))
+- `selectors` (Attributes List) Additional workload selectors that a workload must have attested to be issued an identity by this policy. They are added to the selectors derived from `namespace_selector` and `pod_selector`. (see [below for nested schema](#nestedatt--kubernetes--selectors))
 - `spiffe_id_path_template` (String) The SPIFFE ID path template for the Kubernetes attestation policy.
 
 <a id="nestedatt--kubernetes--namespace_selector"></a>
@@ -252,6 +259,15 @@ Optional:
 
 - `values` (List of String) The values of the match expression.
 
+
+
+<a id="nestedatt--kubernetes--selectors"></a>
+### Nested Schema for `kubernetes.selectors`
+
+Required:
+
+- `type` (String) The selector type (e.g. `k8s` for Kubernetes workload selectors).
+- `value` (String) The selector value. Format depends on type (e.g. `container-image:docker.io/example/web:v1` for `k8s`).
 
 
 

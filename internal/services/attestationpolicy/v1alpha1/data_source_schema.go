@@ -119,6 +119,22 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 						Description: "The SPIFFE ID path template for the Kubernetes attestation policy.",
 						Computed:    true,
 					},
+					"selectors": schema.ListNestedAttribute{
+						Description: "Additional workload selectors that a workload must have attested to be issued an identity by this policy. They are added to the selectors derived from `namespace_selector` and `pod_selector`.",
+						Computed:    true,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									Description: "The selector type (e.g. `k8s` for Kubernetes workload selectors).",
+									Computed:    true,
+								},
+								"value": schema.StringAttribute{
+									Description: "The selector value. Format depends on type (e.g. `container-image:docker.io/example/web:v1` for `k8s`).",
+									Computed:    true,
+								},
+							},
+						},
+					},
 				},
 			},
 			"static": schema.SingleNestedAttribute{

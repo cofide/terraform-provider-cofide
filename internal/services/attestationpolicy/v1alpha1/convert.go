@@ -61,6 +61,7 @@ func modelToProto(ctx context.Context, model AttestationPolicyModel) (*attestati
 			PodSelector:          convertLabelSelector(ctx, k8s.PodSelector, &diags),
 			DnsNameTemplates:     dnsNameTemplates,
 			SpiffeIdPathTemplate: k8s.SpiffeIDPathTemplate.ValueStringPointer(),
+			Selectors:            convertSelectors(k8s.Selectors),
 		}
 		proto.Policy = &attestationpolicypb.AttestationPolicy_Kubernetes{
 			Kubernetes: k8sPolicy,
@@ -138,6 +139,7 @@ func protoToModel(ctx context.Context, proto *attestationpolicypb.AttestationPol
 			PodSelector:          convertProtoLabelSelector(ctx, k8s.PodSelector, &diags),
 			DnsNameTemplates:     convertProtoSelectorValues(k8s.GetDnsNameTemplates()),
 			SpiffeIDPathTemplate: optionalStringValue(k8s.SpiffeIdPathTemplate),
+			Selectors:            convertOptionalProtoSelectors(k8s.GetSelectors()),
 		}, &diags)
 	}
 
@@ -304,6 +306,15 @@ func convertProtoSelectors(selectors []*spiretypes.Selector) tftypes.List {
 		elems = append(elems, obj)
 	}
 	return tftypes.ListValueMust(selectorElemType, elems)
+}
+
+// convertOptionalProtoSelectors is convertProtoSelectors for an optional attribute: it returns a null list when
+// there are no selectors, keeping state consistent with an unconfigured attribute.
+func convertOptionalProtoSelectors(selectors []*spiretypes.Selector) tftypes.List {
+	if len(selectors) == 0 {
+		return tftypes.ListNull(selectorElemType)
+	}
+	return convertProtoSelectors(selectors)
 }
 
 func optionalStringValue(s *string) basetypes.StringValue {

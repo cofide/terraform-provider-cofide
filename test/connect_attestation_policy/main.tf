@@ -51,6 +51,7 @@ resource "cofide_connect_attestation_policy_v1alpha1" "attestation_policy_kubern
     #dns_name_templates = [
     #  "test.workload"
     #]
+    selectors               = var.kubernetes_selectors
     spiffe_id_path_template = "test/workload"
   }
 }
@@ -65,6 +66,21 @@ resource "cofide_connect_attestation_policy_v1alpha1" "attestation_policy_tpm_no
     }
     selector_values = var.selector_values
   }
+}
+
+# Overridden by the steps in updates/ to exercise changing and removing the
+# kubernetes policy's selectors (see run.sh).
+variable "kubernetes_selectors" {
+  type = list(object({
+    type  = string
+    value = string
+  }))
+  default = [
+    {
+      type  = "k8s"
+      value = "container-image:docker.io/example/test:v1"
+    }
+  ]
 }
 
 # Use a variable rather than a literal list of strings for selector values to
@@ -130,4 +146,12 @@ output "attestation_policy_tpm_node_selector_values" {
 # The kubernetes policy, read back through the data source.
 output "attestation_policy_kubernetes_spiffe_id_path_template" {
   value = data.cofide_connect_attestation_policy_v1alpha1.attestation_policy_kubernetes.kubernetes.spiffe_id_path_template
+}
+
+output "attestation_policy_kubernetes_selectors_resource" {
+  value = cofide_connect_attestation_policy_v1alpha1.attestation_policy_kubernetes.kubernetes.selectors
+}
+
+output "attestation_policy_kubernetes_selectors_data_source" {
+  value = data.cofide_connect_attestation_policy_v1alpha1.attestation_policy_kubernetes.kubernetes.selectors
 }
