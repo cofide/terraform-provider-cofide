@@ -26,6 +26,9 @@ resource "cofide_connect_attestation_policy_v1alpha1" "example" {
         value = "container-image:docker.io/example/my-app:v1"
       }
     ]
+    dns_name_templates = [
+      "{{ index .PodMeta.Labels \"app\" }}.{{ .PodMeta.Namespace }}.svc.cluster.local",
+    ]
     spiffe_id_path_template = "ns/default/sa/my-service-account"
   }
 }
