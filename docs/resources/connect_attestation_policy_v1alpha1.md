@@ -67,6 +67,9 @@ resource "cofide_connect_attestation_policy_v1alpha1" "example" {
         value = "container-image:docker.io/example/my-app:v1"
       }
     ]
+    dns_name_templates = [
+      "{{ index .PodMeta.Labels \"app\" }}.{{ .PodMeta.Namespace }}.svc.cluster.local",
+    ]
     spiffe_id_path_template = "ns/default/sa/my-service-account"
   }
 }
@@ -211,7 +214,7 @@ Required:
 
 Optional:
 
-- `dns_name_templates` (List of String) The list of DNS name templates for the Kubernetes attestation policy.
+- `dns_name_templates` (List of String) Templates for the DNS names of the identities issued by the Kubernetes attestation policy, one DNS name per template. Each is a Go template (e.g. `{{ .PodMeta.Namespace }}.svc.example.org`) that can use `{{ .ClusterName }}`, `{{ .PodMeta.Namespace }}`, `{{ .PodSpec.ServiceAccountName }}`, `{{ index .PodMeta.Labels "key" }}` and `{{ index .PodMeta.Annotations "key" }}`. Each rendered DNS name must be valid.
 - `namespace_selector` (Attributes) The configuration of the namespace selector for the Kubernetes attestation policy. (see [below for nested schema](#nestedatt--kubernetes--namespace_selector))
 - `pod_selector` (Attributes) The configuration of the pod selector for the Kubernetes attestation policy. (see [below for nested schema](#nestedatt--kubernetes--pod_selector))
 - `selectors` (Attributes List) Additional workload selectors that a workload must have attested to be issued an identity by this policy. They are added to the selectors derived from `namespace_selector` and `pod_selector`. (see [below for nested schema](#nestedatt--kubernetes--selectors))

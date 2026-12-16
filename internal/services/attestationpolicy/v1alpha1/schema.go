@@ -121,7 +121,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 						},
 					},
 					"dns_name_templates": schema.ListAttribute{
-						Description: "The list of DNS name templates for the Kubernetes attestation policy.",
+						Description: "Templates for the DNS names of the identities issued by the Kubernetes attestation policy, one DNS name per template. Each is a Go template (e.g. `{{ .PodMeta.Namespace }}.svc.example.org`) that can use `{{ .ClusterName }}`, `{{ .PodMeta.Namespace }}`, `{{ .PodSpec.ServiceAccountName }}`, `{{ index .PodMeta.Labels \"key\" }}` and `{{ index .PodMeta.Annotations \"key\" }}`. Each rendered DNS name must be valid.",
 						Optional:    true,
 						ElementType: tftypes.StringType,
 					},
